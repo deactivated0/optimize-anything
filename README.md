@@ -70,9 +70,9 @@ Write one input JSON value per line. The harness reads one value from stdin and 
 
 ## Benchmarks
 
-<img src="docs/assets/benchmarks.svg" width="100%" alt="Median lookup timings for nine toolchains, from a linear scan to an indexed lookup.">
+<img src="docs/assets/benchmarks.svg" width="100%" alt="Before and after median wall times for nine toolchains. Before uses a linear scan and after uses an indexed lookup.">
 
-| Toolchain | Linear scan | Indexed | Speedup |
+| Toolchain | Before (linear scan) | After (indexed lookup) | Speedup |
 | --- | ---: | ---: | ---: |
 | PHP | 470.62 ms | 19.16 ms | **24.56×** |
 | C | 13.81 ms | 1.32 ms | **10.43×** |
@@ -84,7 +84,9 @@ Write one input JSON value per line. The harness reads one value from stdin and 
 | Zig | 21.18 ms | 0.38 ms | **56.32×** |
 | Goose | 13.16 ms | 1.29 ms | **10.17×** |
 
-The asset bundle went from 1,179,739 bytes to 655,964 bytes, a **44.4% reduction**.
+| Footprint | Before | After | Reduction |
+| --- | ---: | ---: | ---: |
+| Asset bundle | 1,179,739 B | 655,964 B | **44.4%** |
 
 The catalog benchmark compares repeated linear lookups with a direct index over the same deterministic dataset of 5,000 rows and 7,000 queries. Every warmup and timed sample must match the checksum computed by the Rust runner. The asset fixture separately verifies the bytes of all nine logical assets after deduplication.
 

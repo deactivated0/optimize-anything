@@ -7,10 +7,10 @@
 <rect x="14" y="14" width="912" height="671" fill="none" stroke="#5f3f26" stroke-width="1.5"/>
 <g fill="#2f2116" font-family="Georgia, serif">
 <text x="43" y="66" font-size="36" font-weight="bold">The cost of a lookup</text>
-<text x="44" y="94" font-size="17">5,000 rows · 7,000 queries · identical checksums</text>
+<text x="44" y="94" font-size="17">5,000 rows · 7,000 queries · linear scan vs. indexed lookup</text>
 </g>
 <g font-family="monospace" font-size="13" font-weight="bold" fill="#613c25">
-<text x="44" y="140">TOOLCHAIN</text><text x="389" y="140" text-anchor="end">BASELINE</text><text x="521" y="140" text-anchor="end">INDEXED</text><text x="563" y="140">SPEEDUP · LOG SCALE</text>
+<text x="44" y="140">TOOLCHAIN</text><text x="389" y="140" text-anchor="end">BEFORE</text><text x="521" y="140" text-anchor="end">AFTER</text><text x="563" y="140">SPEEDUP · LOG SCALE</text>
 </g>
 <path d="M43 189h853" stroke="#967451" stroke-opacity=".48"/>
 <g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="171">PHP</text><text x="389" y="171" text-anchor="end">470.62 ms</text><text x="521" y="171" text-anchor="end">19.16 ms</text><text x="894" y="171" text-anchor="end" font-weight="bold">24.56×</text></g>
@@ -39,4 +39,4 @@
 <path d="M43 613h853" stroke="#967451" stroke-opacity=".48"/>
 <g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="595">Goose</text><text x="389" y="595" text-anchor="end">13.16 ms</text><text x="521" y="595" text-anchor="end">1.29 ms</text><text x="894" y="595" text-anchor="end" font-weight="bold">10.17×</text></g>
 <rect x="563" y="583" width="138.1" height="14" fill="#704528"/><rect x="563" y="583" width="138.1" height="14" fill="url(#ink)"/>
-<text x="44" y="669" fill="#56341e" font-family="Georgia, serif" font-size="18">Asset bundle · 44.4% fewer bytes with all nine logical assets verified</text></svg>
+<text x="44" y="669" fill="#56341e" font-family="Georgia, serif" font-size="18">Asset bundle · Before 1152.1 KiB · After 640.6 KiB · 44.4% smaller</text></svg>

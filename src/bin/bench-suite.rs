@@ -308,10 +308,10 @@ fn chart(data: &Report) -> Result<String> {
 <rect x="14" y="14" width="912" height="{}" fill="none" stroke="#5f3f26" stroke-width="1.5"/>
 <g fill="#2f2116" font-family="Georgia, serif">
 <text x="43" y="66" font-size="36" font-weight="bold">The cost of a lookup</text>
-<text x="44" y="94" font-size="17">5,000 rows · 7,000 queries · identical checksums</text>
+<text x="44" y="94" font-size="17">5,000 rows · 7,000 queries · linear scan vs. indexed lookup</text>
 </g>
 <g font-family="monospace" font-size="13" font-weight="bold" fill="#613c25">
-<text x="44" y="140">TOOLCHAIN</text><text x="389" y="140" text-anchor="end">BASELINE</text><text x="521" y="140" text-anchor="end">INDEXED</text><text x="563" y="140">SPEEDUP · LOG SCALE</text>
+<text x="44" y="140">TOOLCHAIN</text><text x="389" y="140" text-anchor="end">BEFORE</text><text x="521" y="140" text-anchor="end">AFTER</text><text x="563" y="140">SPEEDUP · LOG SCALE</text>
 </g>
 "##,
         height - 28
@@ -340,8 +340,10 @@ fn chart(data: &Report) -> Result<String> {
     let saved_percent = 100.0 * data.bundle.bytes_saved as f64 / data.bundle.baseline_bytes as f64;
     writeln!(
         image,
-        r##"<text x="44" y="{}" fill="#56341e" font-family="Georgia, serif" font-size="18">Asset bundle · {:.1}% fewer bytes with all nine logical assets verified</text></svg>"##,
+        r##"<text x="44" y="{}" fill="#56341e" font-family="Georgia, serif" font-size="18">Asset bundle · Before {:.1} KiB · After {:.1} KiB · {:.1}% smaller</text></svg>"##,
         height - 30,
+        data.bundle.baseline_bytes as f64 / 1024.0,
+        data.bundle.candidate_bytes as f64 / 1024.0,
         saved_percent
     )?;
     Ok(image)
