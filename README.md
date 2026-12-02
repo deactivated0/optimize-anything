@@ -70,19 +70,19 @@ Write one input JSON value per line. The harness reads one value from stdin and 
 
 ## Benchmarks
 
-<img src="docs/assets/benchmarks.svg" width="100%" alt="Before and after median wall times for nine toolchains. Before uses a linear scan and after uses an indexed lookup.">
+<img src="docs/assets/benchmarks.svg" width="100%" alt="Before and after median wall times and file sizes for nine toolchains. Before uses a linear scan and after uses an indexed lookup.">
 
-| Toolchain | Before (linear scan) | After (indexed lookup) | Speedup |
-| --- | ---: | ---: | ---: |
-| PHP | 470.62 ms | 19.16 ms | **24.56×** |
-| C | 13.81 ms | 1.32 ms | **10.43×** |
-| Rust | 10.25 ms | 1.38 ms | **7.41×** |
-| Python | 1114.74 ms | 34.03 ms | **32.76×** |
-| Fortran | 16.06 ms | 3.10 ms | **5.18×** |
-| Go | 31.88 ms | 1.70 ms | **18.73×** |
-| TypeScript (Bun) | 33.13 ms | 6.13 ms | **5.40×** |
-| Zig | 21.18 ms | 0.38 ms | **56.32×** |
-| Goose | 13.16 ms | 1.29 ms | **10.17×** |
+| Toolchain | Time before | Time after | Speedup | File measured | Size before | Size after |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| PHP | 436.51 ms | 13.73 ms | **31.79×** | Script | 754 B | 754 B |
+| C | 12.96 ms | 1.38 ms | **9.41×** | Executable | 15,960 B | 16,008 B |
+| Rust | 10.35 ms | 1.44 ms | **7.19×** | Executable | 4,493,688 B | 4,493,784 B |
+| Python | 1123.90 ms | 18.19 ms | **61.79×** | Script | 819 B | 819 B |
+| Fortran | 13.88 ms | 1.66 ms | **8.34×** | Executable | 16,304 B | 16,384 B |
+| Go | 31.79 ms | 1.85 ms | **17.20×** | Executable | 2,346,873 B | 2,347,129 B |
+| TypeScript (Bun) | 35.51 ms | 6.82 ms | **5.21×** | Script | 764 B | 764 B |
+| Zig | 21.38 ms | 0.49 ms | **43.58×** | Executable | 914,656 B | 915,472 B |
+| Goose | 13.74 ms | 1.43 ms | **9.61×** | Executable | 75,480 B | 75,512 B |
 
 | Footprint | Before | After | Reduction |
 | --- | ---: | ---: | ---: |
@@ -91,6 +91,8 @@ Write one input JSON value per line. The harness reads one value from stdin and 
 The catalog benchmark compares repeated linear lookups with a direct index over the same deterministic dataset of 5,000 rows and 7,000 queries. Every warmup and timed sample must match the checksum computed by the Rust runner. The asset fixture separately verifies the bytes of all nine logical assets after deduplication.
 
 The table reports median **process wall time** over 11 timed pairs after two warmup pairs on Linux x86-64 with an AMD EPYC 9V74. Wall time includes startup and any runtime compilation. Native builds happen before timing. Each toolchain uses the same flags for both implementations. The results show a specific algorithm change within each toolchain and are sensitive to startup cost and workload size. [Raw samples, tool versions, and environment](benchmarks/results.json)
+
+File sizes are the bytes of the compiled executable as emitted by the compiler, or the script passed to PHP, Python, or Bun. They exclude the toolchain, separately installed runtimes, and shared libraries. Script sizes are the same in both modes because the workload switches between the two implementations by changing one character.
 
 ### Reproduce
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="699" viewBox="0 0 940 699" role="img" aria-labelledby="title desc">
 <title id="title">Catalog lookup benchmark</title>
-<desc id="desc">Median wall time before and after indexing, with a logarithmic speedup bar for each toolchain.</desc>
+<desc id="desc">Median wall time and artifact size before and after indexing, with a logarithmic speedup bar for each toolchain. Sizes are for compiled executables or scripts.</desc>
 <defs><pattern id="paper" width="91" height="56" patternUnits="userSpaceOnUse"><path d="M4 12h3m64 16h4m-43 9h2m51-31h3m-37 24h2m-46 18h4m54-5h3" fill="none" stroke="#694624" stroke-opacity=".21" stroke-width="1"/></pattern><pattern id="ink" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-2 6l8-8M3 8l5-5" stroke="#efcca0" stroke-width="1" stroke-opacity=".22"/></pattern></defs>
 <rect width="940" height="699" fill="#eed5a8"/>
 <rect width="940" height="699" fill="url(#paper)"/>
@@ -10,33 +10,33 @@
 <text x="44" y="94" font-size="17">5,000 rows · 7,000 queries · linear scan vs. indexed lookup</text>
 </g>
 <g font-family="monospace" font-size="13" font-weight="bold" fill="#613c25">
-<text x="44" y="140">TOOLCHAIN</text><text x="389" y="140" text-anchor="end">BEFORE</text><text x="521" y="140" text-anchor="end">AFTER</text><text x="563" y="140">SPEEDUP · LOG SCALE</text>
+<text x="44" y="140">TOOLCHAIN</text><text x="316" y="140" text-anchor="end">TIME BEFORE</text><text x="430" y="140" text-anchor="end">TIME AFTER</text><text x="548" y="140" text-anchor="end">SIZE BEFORE</text><text x="666" y="140" text-anchor="end">SIZE AFTER</text><text x="713" y="140">SPEEDUP · LOG SCALE</text>
 </g>
 <path d="M43 189h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="171">PHP</text><text x="389" y="171" text-anchor="end">470.62 ms</text><text x="521" y="171" text-anchor="end">19.16 ms</text><text x="894" y="171" text-anchor="end" font-weight="bold">24.56×</text></g>
-<rect x="563" y="159" width="190.6" height="14" fill="#704528"/><rect x="563" y="159" width="190.6" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="171">PHP</text><text x="316" y="171" text-anchor="end">436.51 ms</text><text x="430" y="171" text-anchor="end">13.73 ms</text><text x="548" y="171" text-anchor="end">754 B</text><text x="666" y="171" text-anchor="end">754 B</text><text x="894" y="171" text-anchor="end" font-weight="bold">31.79×</text></g>
+<rect x="713" y="159" width="93.9" height="14" fill="#704528"/><rect x="713" y="159" width="93.9" height="14" fill="url(#ink)"/>
 <path d="M43 242h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="224">C</text><text x="389" y="224" text-anchor="end">13.81 ms</text><text x="521" y="224" text-anchor="end">1.32 ms</text><text x="894" y="224" text-anchor="end" font-weight="bold">10.43×</text></g>
-<rect x="563" y="212" width="139.6" height="14" fill="#704528"/><rect x="563" y="212" width="139.6" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="224">C</text><text x="316" y="224" text-anchor="end">12.96 ms</text><text x="430" y="224" text-anchor="end">1.38 ms</text><text x="548" y="224" text-anchor="end">15,960 B</text><text x="666" y="224" text-anchor="end">16,008 B</text><text x="894" y="224" text-anchor="end" font-weight="bold">9.41×</text></g>
+<rect x="713" y="212" width="60.9" height="14" fill="#704528"/><rect x="713" y="212" width="60.9" height="14" fill="url(#ink)"/>
 <path d="M43 295h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="277">Rust</text><text x="389" y="277" text-anchor="end">10.25 ms</text><text x="521" y="277" text-anchor="end">1.38 ms</text><text x="894" y="277" text-anchor="end" font-weight="bold">7.41×</text></g>
-<rect x="563" y="265" width="119.3" height="14" fill="#704528"/><rect x="563" y="265" width="119.3" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="277">Rust</text><text x="316" y="277" text-anchor="end">10.35 ms</text><text x="430" y="277" text-anchor="end">1.44 ms</text><text x="548" y="277" text-anchor="end">4,493,688 B</text><text x="666" y="277" text-anchor="end">4,493,784 B</text><text x="894" y="277" text-anchor="end" font-weight="bold">7.19×</text></g>
+<rect x="713" y="265" width="53.6" height="14" fill="#704528"/><rect x="713" y="265" width="53.6" height="14" fill="url(#ink)"/>
 <path d="M43 348h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="330">Python</text><text x="389" y="330" text-anchor="end">1114.74 ms</text><text x="521" y="330" text-anchor="end">34.03 ms</text><text x="894" y="330" text-anchor="end" font-weight="bold">32.76×</text></g>
-<rect x="563" y="318" width="207.7" height="14" fill="#704528"/><rect x="563" y="318" width="207.7" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="330">Python</text><text x="316" y="330" text-anchor="end">1123.90 ms</text><text x="430" y="330" text-anchor="end">18.19 ms</text><text x="548" y="330" text-anchor="end">819 B</text><text x="666" y="330" text-anchor="end">819 B</text><text x="894" y="330" text-anchor="end" font-weight="bold">61.79×</text></g>
+<rect x="713" y="318" width="112.0" height="14" fill="#704528"/><rect x="713" y="318" width="112.0" height="14" fill="url(#ink)"/>
 <path d="M43 401h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="383">Fortran</text><text x="389" y="383" text-anchor="end">16.06 ms</text><text x="521" y="383" text-anchor="end">3.10 ms</text><text x="894" y="383" text-anchor="end" font-weight="bold">5.18×</text></g>
-<rect x="563" y="371" width="97.9" height="14" fill="#704528"/><rect x="563" y="371" width="97.9" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="383">Fortran</text><text x="316" y="383" text-anchor="end">13.88 ms</text><text x="430" y="383" text-anchor="end">1.66 ms</text><text x="548" y="383" text-anchor="end">16,304 B</text><text x="666" y="383" text-anchor="end">16,384 B</text><text x="894" y="383" text-anchor="end" font-weight="bold">8.34×</text></g>
+<rect x="713" y="371" width="57.6" height="14" fill="#704528"/><rect x="713" y="371" width="57.6" height="14" fill="url(#ink)"/>
 <path d="M43 454h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="436">Go</text><text x="389" y="436" text-anchor="end">31.88 ms</text><text x="521" y="436" text-anchor="end">1.70 ms</text><text x="894" y="436" text-anchor="end" font-weight="bold">18.73×</text></g>
-<rect x="563" y="424" width="174.4" height="14" fill="#704528"/><rect x="563" y="424" width="174.4" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="436">Go</text><text x="316" y="436" text-anchor="end">31.79 ms</text><text x="430" y="436" text-anchor="end">1.85 ms</text><text x="548" y="436" text-anchor="end">2,346,873 B</text><text x="666" y="436" text-anchor="end">2,347,129 B</text><text x="894" y="436" text-anchor="end" font-weight="bold">17.20×</text></g>
+<rect x="713" y="424" width="77.3" height="14" fill="#704528"/><rect x="713" y="424" width="77.3" height="14" fill="url(#ink)"/>
 <path d="M43 507h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="489">TypeScript (Bun)</text><text x="389" y="489" text-anchor="end">33.13 ms</text><text x="521" y="489" text-anchor="end">6.13 ms</text><text x="894" y="489" text-anchor="end" font-weight="bold">5.40×</text></g>
-<rect x="563" y="477" width="100.4" height="14" fill="#704528"/><rect x="563" y="477" width="100.4" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="489">TypeScript (Bun)</text><text x="316" y="489" text-anchor="end">35.51 ms</text><text x="430" y="489" text-anchor="end">6.82 ms</text><text x="548" y="489" text-anchor="end">764 B</text><text x="666" y="489" text-anchor="end">764 B</text><text x="894" y="489" text-anchor="end" font-weight="bold">5.21×</text></g>
+<rect x="713" y="477" width="44.8" height="14" fill="#704528"/><rect x="713" y="477" width="44.8" height="14" fill="url(#ink)"/>
 <path d="M43 560h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="542">Zig</text><text x="389" y="542" text-anchor="end">21.18 ms</text><text x="521" y="542" text-anchor="end">0.38 ms</text><text x="894" y="542" text-anchor="end" font-weight="bold">56.32×</text></g>
-<rect x="563" y="530" width="240.0" height="14" fill="#704528"/><rect x="563" y="530" width="240.0" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="542">Zig</text><text x="316" y="542" text-anchor="end">21.38 ms</text><text x="430" y="542" text-anchor="end">0.49 ms</text><text x="548" y="542" text-anchor="end">914,656 B</text><text x="666" y="542" text-anchor="end">915,472 B</text><text x="894" y="542" text-anchor="end" font-weight="bold">43.58×</text></g>
+<rect x="713" y="530" width="102.5" height="14" fill="#704528"/><rect x="713" y="530" width="102.5" height="14" fill="url(#ink)"/>
 <path d="M43 613h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="595">Goose</text><text x="389" y="595" text-anchor="end">13.16 ms</text><text x="521" y="595" text-anchor="end">1.29 ms</text><text x="894" y="595" text-anchor="end" font-weight="bold">10.17×</text></g>
-<rect x="563" y="583" width="138.1" height="14" fill="#704528"/><rect x="563" y="583" width="138.1" height="14" fill="url(#ink)"/>
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="595">Goose</text><text x="316" y="595" text-anchor="end">13.74 ms</text><text x="430" y="595" text-anchor="end">1.43 ms</text><text x="548" y="595" text-anchor="end">75,480 B</text><text x="666" y="595" text-anchor="end">75,512 B</text><text x="894" y="595" text-anchor="end" font-weight="bold">9.61×</text></g>
+<rect x="713" y="583" width="61.5" height="14" fill="#704528"/><rect x="713" y="583" width="61.5" height="14" fill="url(#ink)"/>
 <text x="44" y="669" fill="#56341e" font-family="Georgia, serif" font-size="18">Asset bundle · Before 1152.1 KiB · After 640.6 KiB · 44.4% smaller</text></svg>

@@ -115,7 +115,7 @@ impl Language {
         }
     }
 
-    fn command(self, dir: &Path, indexed: bool) -> Result<work::Args> {
+    fn workload(self, dir: &Path, indexed: bool) -> Result<Workload> {
         let (_, tool, extension, template) = self.details();
         let source = dir.join(format!("catalog.{extension}"));
         let marker = "= 0 ==";
@@ -139,8 +139,19 @@ impl Language {
         let mut zig_output = OsString::from("-femit-bin=");
         zig_output.push(b);
         let flags = match self {
-            Self::Php => return Ok(vec![tool.into(), "-n".into(), source.into()]),
-            Self::Python | Self::Bun => return Ok(vec![tool.into(), source.into()]),
+            Self::Php | Self::Python | Self::Bun => {
+                let bytes = fs::metadata(&source)?.len();
+                let mut argv = vec![tool.into()];
+                if matches!(self, Self::Php) {
+                    argv.push("-n".into());
+                }
+                argv.push(source.into());
+                return Ok(Workload {
+                    argv,
+                    bytes,
+                    kind: ArtifactKind::Script,
+                });
+            }
             Self::C | Self::Fortran => vec![o("-O3"), s, o("-o"), b],
             Self::Rust => vec![
                 o("--edition=2024"),
@@ -160,7 +171,12 @@ impl Language {
             .map(OsString::from)
             .collect();
         work::run(dir, &command, BUILD_TIMEOUT, None)?.require("benchmark build")?;
-        Ok(vec![binary.into()])
+        let bytes = fs::metadata(&binary)?.len();
+        Ok(Workload {
+            argv: vec![binary.into()],
+            bytes,
+            kind: ArtifactKind::Executable,
+        })
     }
 }
 
@@ -170,6 +186,27 @@ struct Row {
     tool_version: String,
     checksum: u64,
     timing: bench::Timing,
+    artifact: Artifact,
+}
+
+struct Workload {
+    argv: work::Args,
+    bytes: u64,
+    kind: ArtifactKind,
+}
+
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "snake_case")]
+enum ArtifactKind {
+    Script,
+    Executable,
+}
+
+#[derive(Serialize)]
+struct Artifact {
+    kind: ArtifactKind,
+    baseline_bytes: u64,
+    candidate_bytes: u64,
 }
 
 #[derive(Serialize)]
@@ -226,11 +263,15 @@ fn catalog(language: Language, root: &Path, options: &Options, checksum: u64) ->
     let after = root.join("candidate");
     fs::create_dir_all(&before)?;
     fs::create_dir_all(&after)?;
-    let a = language.command(&before, false)?;
-    let b = language.command(&after, true)?;
+    let baseline = language.workload(&before, false)?;
+    let candidate = language.workload(&after, true)?;
     let timing = bench::measure(options.runs.into(), options.warmups.into(), |indexed| {
-        let (dir, argv) = if indexed { (&after, &b) } else { (&before, &a) };
-        let run = work::run(dir, argv, RUN_TIMEOUT, None)?.require("catalog workload")?;
+        let (dir, workload) = if indexed {
+            (&after, &candidate)
+        } else {
+            (&before, &baseline)
+        };
+        let run = work::run(dir, &workload.argv, RUN_TIMEOUT, None)?.require("catalog workload")?;
         let observed = std::str::from_utf8(&run.stdout)?.trim().parse::<u64>()?;
         ensure!(
             observed == checksum,
@@ -243,6 +284,11 @@ fn catalog(language: Language, root: &Path, options: &Options, checksum: u64) ->
         tool_version,
         checksum,
         timing,
+        artifact: Artifact {
+            kind: baseline.kind,
+            baseline_bytes: baseline.bytes,
+            candidate_bytes: candidate.bytes,
+        },
     })
 }
 
@@ -291,6 +337,19 @@ fn bundle(root: &Path) -> Result<Bundle> {
     })
 }
 
+fn artifact_size(bytes: u64) -> String {
+    let digits = bytes.to_string();
+    let mut formatted = String::new();
+    for (i, digit) in digits.bytes().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            formatted.push(',');
+        }
+        formatted.push(char::from(digit));
+    }
+    formatted.push_str(" B");
+    formatted
+}
+
 fn chart(data: &Report) -> Result<String> {
     let height = 222 + data.catalog.len() * 53;
     let max_ratio = data
@@ -301,7 +360,7 @@ fn chart(data: &Report) -> Result<String> {
     let mut image = format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" width="940" height="{height}" viewBox="0 0 940 {height}" role="img" aria-labelledby="title desc">
 <title id="title">Catalog lookup benchmark</title>
-<desc id="desc">Median wall time before and after indexing, with a logarithmic speedup bar for each toolchain.</desc>
+<desc id="desc">Median wall time and artifact size before and after indexing, with a logarithmic speedup bar for each toolchain. Sizes are for compiled executables or scripts.</desc>
 <defs><pattern id="paper" width="91" height="56" patternUnits="userSpaceOnUse"><path d="M4 12h3m64 16h4m-43 9h2m51-31h3m-37 24h2m-46 18h4m54-5h3" fill="none" stroke="#694624" stroke-opacity=".21" stroke-width="1"/></pattern><pattern id="ink" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-2 6l8-8M3 8l5-5" stroke="#efcca0" stroke-width="1" stroke-opacity=".22"/></pattern></defs>
 <rect width="940" height="{height}" fill="#eed5a8"/>
 <rect width="940" height="{height}" fill="url(#paper)"/>
@@ -311,7 +370,7 @@ fn chart(data: &Report) -> Result<String> {
 <text x="44" y="94" font-size="17">5,000 rows · 7,000 queries · linear scan vs. indexed lookup</text>
 </g>
 <g font-family="monospace" font-size="13" font-weight="bold" fill="#613c25">
-<text x="44" y="140">TOOLCHAIN</text><text x="389" y="140" text-anchor="end">BEFORE</text><text x="521" y="140" text-anchor="end">AFTER</text><text x="563" y="140">SPEEDUP · LOG SCALE</text>
+<text x="44" y="140">TOOLCHAIN</text><text x="316" y="140" text-anchor="end">TIME BEFORE</text><text x="430" y="140" text-anchor="end">TIME AFTER</text><text x="548" y="140" text-anchor="end">SIZE BEFORE</text><text x="666" y="140" text-anchor="end">SIZE AFTER</text><text x="713" y="140">SPEEDUP · LOG SCALE</text>
 </g>
 "##,
         height - 28
@@ -320,19 +379,21 @@ fn chart(data: &Report) -> Result<String> {
         let y = 171 + 53 * i;
         let ratio = row.timing.speedup;
         let width = if max_ratio > 1.0 {
-            240.0 * ratio.max(1.0).ln() / max_ratio.ln()
+            112.0 * ratio.max(1.0).ln() / max_ratio.ln()
         } else {
             0.0
         };
         writeln!(
             image,
             r##"<path d="M43 {}h853" stroke="#967451" stroke-opacity=".48"/>
-<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="{y}">{}</text><text x="389" y="{y}" text-anchor="end">{:.2} ms</text><text x="521" y="{y}" text-anchor="end">{:.2} ms</text><text x="894" y="{y}" text-anchor="end" font-weight="bold">{ratio:.2}×</text></g>
-<rect x="563" y="{}" width="{width:.1}" height="14" fill="#704528"/><rect x="563" y="{}" width="{width:.1}" height="14" fill="url(#ink)"/>"##,
+<g fill="#302116" font-family="monospace" font-size="16"><text x="44" y="{y}">{}</text><text x="316" y="{y}" text-anchor="end">{:.2} ms</text><text x="430" y="{y}" text-anchor="end">{:.2} ms</text><text x="548" y="{y}" text-anchor="end">{}</text><text x="666" y="{y}" text-anchor="end">{}</text><text x="894" y="{y}" text-anchor="end" font-weight="bold">{ratio:.2}×</text></g>
+<rect x="713" y="{}" width="{width:.1}" height="14" fill="#704528"/><rect x="713" y="{}" width="{width:.1}" height="14" fill="url(#ink)"/>"##,
             y + 18,
             row.language,
             row.timing.baseline_seconds * 1000.0,
             row.timing.candidate_seconds * 1000.0,
+            artifact_size(row.artifact.baseline_bytes),
+            artifact_size(row.artifact.candidate_bytes),
             y - 12,
             y - 12
         )?;
