@@ -8,7 +8,7 @@
 
 <img src="docs/assets/cover.webp" width="100%" alt="Sepia woodblock of a bookbinder’s paper shear trimming a stack of printed pages.">
 
-**[Install](#install) · [Usage](#usage) · [Benchmarks](#benchmarks) · [Verification](#what-verification-covers)**
+**[Install](#install) · [Agent skill](#agent-skill) · [Usage](#usage) · [Benchmarks](#benchmarks) · [Verification](#what-verification-covers)**
 
 Use `audit` to find unused Rust and Python functions, then use `prune` to remove eligible code in temporary Git worktrees. Only removals that pass your tests make it into the patch. Use `size` to inspect large files and duplicates, and `gate` to verify output parity, runtime, and size budgets across revisions.
 
@@ -22,6 +22,12 @@ optimize-anything --version
 ```
 
 From a local checkout, run `cargo install --locked --path . --bin optimize-anything`.
+
+## Agent skill
+
+The [`optimize-anything` skill](.agents/skills/optimize-anything/SKILL.md) guides an agent through profiling a real workload, reviewing a cleanup patch, and verifying the candidate against a Git baseline. Codex and OpenCode can discover it in this checkout. To use it from another project, copy the `optimize-anything` skill directory into that project's `.agents/skills/` and make the CLI available on `PATH`.
+
+Try “Use the optimize-anything skill to find unused functions and verify a cleanup patch with my existing tests.”
 
 ## Usage
 
