@@ -1,16 +1,16 @@
 # optimize-anything
 
-**A Rust CLI for performance profiling, dead code cleanup, bundle size analysis, and regression testing.**
+**A Rust CLI that cuts dead code, measures what shrank, and verifies performance changes.**
 
 [![MIT license](https://img.shields.io/badge/license-MIT-92704d)](LICENSE)
 [![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-81462c)](#install)
 [![Tests](https://github.com/deactivated0/optimize-anything/actions/workflows/test.yml/badge.svg)](https://github.com/deactivated0/optimize-anything/actions/workflows/test.yml)
 
-<img src="docs/assets/cover.webp" width="100%" alt="Sepia woodblock print of an optical gate channeling light beside a river.">
+<img src="docs/assets/cover.webp" width="100%" alt="Sepia woodblock of a bookbinder’s paper shear trimming a stack of printed pages.">
 
 **[Install](#install) · [Usage](#usage) · [Benchmarks](#benchmarks) · [Verification](#what-verification-covers)**
 
-Profile a workload, find cleanup candidates, then compare two Git revisions using your tests, output parity checks, paired runtime measurements, and size budgets. The CLI and benchmark runner are Rust executables. The benchmark fixtures run on their respective runtimes or compilers.
+Use `audit` to find unused Rust and Python functions, then use `prune` to remove eligible code in temporary Git worktrees. Only removals that pass your tests make it into the patch. Use `size` to inspect large files and duplicates, and `gate` to verify output parity, runtime, and size budgets across revisions.
 
 ## Install
 
@@ -70,6 +70,33 @@ Write one input JSON value per line. The harness reads one value from stdin and 
 
 ## Benchmarks
 
+### Shrinking a bloated Rust source file
+
+<img src="docs/assets/shrink-benchmark.svg" width="100%" alt="Automatic cleanup reduced the catalog source from 2,577 to 97 lines. A separate lookup rewrite cut median wall time from 389.32 to 3.01 milliseconds.">
+
+| Stage | Source lines | Source size | Median lookup time |
+| --- | ---: | ---: | ---: |
+| Before | 2,577 | 83,042 B | 389.32 ms |
+| After automatic `prune` | **97** | **2,026 B** | Untimed |
+| After indexing the lookup | 44 | 1,713 B | **3.01 ms** |
+
+The [deliberately bloated catalog](benchmarks/fixtures/bloated-catalog/catalog.rs) has 40 unused legacy routines. The live lookup also clones and scans the entire catalog for each query. `prune` removed all 40 routines and **97.6% of the file’s source bytes**. This measures the source file, including blank lines.
+
+A separate change precomputes a hash index that keeps the first price for each ID. The **129.25×** speedup is the ratio of median process wall times for 30,000 queries over 24,000 catalog rows. It compares the original with the indexed candidate. The cleanup-only gate and the indexed gate both passed all five tests and the output checks, including missing keys, duplicate IDs, and empty input.
+
+The measurement used 11 timed pairs after two warmup pairs on Linux x86-64, with Rust 1.100.1 on an AMD EPYC 9V74. Run the benchmark to reproduce the measurements and regenerate the chart.
+
+```sh
+cargo build --locked --release --bins
+./target/release/bench-shrink \
+  --output benchmarks/shrink-results.json \
+  --chart docs/assets/shrink-benchmark.svg
+```
+
+[Fixture tests](benchmarks/fixtures/bloated-catalog/checks.rs) · [Raw cleanup and timing results](benchmarks/shrink-results.json)
+
+### Cross-language catalog and asset footprint
+
 <img src="docs/assets/benchmarks.svg" width="100%" alt="Before and after median wall times and file sizes for nine toolchains. Before uses a linear scan and after uses an indexed lookup.">
 
 | Toolchain | Time before | Time after | Speedup | File measured | Size before | Size after |
@@ -94,7 +121,7 @@ The table reports median **process wall time** over 11 timed pairs after two war
 
 File sizes are the bytes of the compiled executable as emitted by the compiler, or the script passed to PHP, Python, or Bun. They exclude the toolchain, separately installed runtimes, and shared libraries. Script sizes are the same in both modes because the workload switches between the two implementations by changing one character.
 
-### Reproduce
+#### Reproduce the cross-language results
 
 ```sh
 cargo run --locked --release --bin bench-suite -- \

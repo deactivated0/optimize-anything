@@ -1,0 +1,141 @@
+{
+  "workload": "Deliberately bloated Rust catalog",
+  "catalog_rows": 24000,
+  "queries": 30000,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "os": "linux",
+  "architecture": "x86_64",
+  "before": {
+    "lines": 2577,
+    "bytes": 83042
+  },
+  "after_prune": {
+    "lines": 97,
+    "bytes": 2026
+  },
+  "after_optimization": {
+    "lines": 44,
+    "bytes": 1713
+  },
+  "functions_removed": 40,
+  "prune": {
+    "accepted": [
+      "catalog.rs::obsolete_legacy_stock_central",
+      "catalog.rs::obsolete_legacy_stock_east",
+      "catalog.rs::obsolete_legacy_stock_north",
+      "catalog.rs::obsolete_legacy_stock_outlet",
+      "catalog.rs::obsolete_legacy_stock_overflow",
+      "catalog.rs::obsolete_legacy_stock_remote",
+      "catalog.rs::obsolete_legacy_stock_south",
+      "catalog.rs::obsolete_legacy_stock_west",
+      "catalog.rs::obsolete_partner_prices_central",
+      "catalog.rs::obsolete_partner_prices_east",
+      "catalog.rs::obsolete_partner_prices_north",
+      "catalog.rs::obsolete_partner_prices_outlet",
+      "catalog.rs::obsolete_partner_prices_overflow",
+      "catalog.rs::obsolete_partner_prices_remote",
+      "catalog.rs::obsolete_partner_prices_south",
+      "catalog.rs::obsolete_partner_prices_west",
+      "catalog.rs::obsolete_regional_tax_central",
+      "catalog.rs::obsolete_regional_tax_east",
+      "catalog.rs::obsolete_regional_tax_north",
+      "catalog.rs::obsolete_regional_tax_outlet",
+      "catalog.rs::obsolete_regional_tax_overflow",
+      "catalog.rs::obsolete_regional_tax_remote",
+      "catalog.rs::obsolete_regional_tax_south",
+      "catalog.rs::obsolete_regional_tax_west",
+      "catalog.rs::obsolete_seasonal_rate_central",
+      "catalog.rs::obsolete_seasonal_rate_east",
+      "catalog.rs::obsolete_seasonal_rate_north",
+      "catalog.rs::obsolete_seasonal_rate_outlet",
+      "catalog.rs::obsolete_seasonal_rate_overflow",
+      "catalog.rs::obsolete_seasonal_rate_remote",
+      "catalog.rs::obsolete_seasonal_rate_south",
+      "catalog.rs::obsolete_seasonal_rate_west",
+      "catalog.rs::obsolete_warehouse_cost_central",
+      "catalog.rs::obsolete_warehouse_cost_east",
+      "catalog.rs::obsolete_warehouse_cost_north",
+      "catalog.rs::obsolete_warehouse_cost_outlet",
+      "catalog.rs::obsolete_warehouse_cost_overflow",
+      "catalog.rs::obsolete_warehouse_cost_remote",
+      "catalog.rs::obsolete_warehouse_cost_south",
+      "catalog.rs::obsolete_warehouse_cost_west"
+    ],
+    "baseline": "b91cfb833c6a17bc7ec8fba384f99ef15db8b319",
+    "baseline_test_count": 5,
+    "lines_removed": 2480,
+    "rejected": {}
+  },
+  "prune_verification": {
+    "accepted": true,
+    "baseline": "b91cfb833c6a17bc7ec8fba384f99ef15db8b319",
+    "benchmarks": null,
+    "candidate": "30fca89cd94da659dfd3150ad374dab5e8555e73",
+    "reason": null,
+    "size": {
+      "baseline_bytes": 83042,
+      "bytes_saved": 81016,
+      "candidate_bytes": 2026,
+      "path": "catalog.rs"
+    },
+    "test_count": {
+      "baseline": 5,
+      "candidate": 5
+    }
+  },
+  "optimization_gate": {
+    "accepted": true,
+    "baseline": "b91cfb833c6a17bc7ec8fba384f99ef15db8b319",
+    "benchmarks": {
+      "baseline_mad_percent": 2.3834044390931926,
+      "baseline_seconds": 0.389324063,
+      "candidate_seconds": 0.003012081,
+      "improvement_percent": 99.24488615722744,
+      "pairs_improved": 11,
+      "runs_per_revision": 11,
+      "samples_seconds": {
+        "baseline": [
+          0.380044896,
+          0.377428892,
+          0.372448066,
+          0.392494858,
+          0.384209438,
+          0.463105016,
+          0.398890979,
+          0.385096277,
+          0.396185988,
+          0.389324063,
+          0.417165141
+        ],
+        "candidate": [
+          0.004727385,
+          0.004363903,
+          0.003141632,
+          0.002811743,
+          0.004766768,
+          0.002800718,
+          0.003012081,
+          0.002489196,
+          0.002769762,
+          0.002601111,
+          0.008601077
+        ]
+      },
+      "speedup": 129.2541810794597,
+      "warmups_per_revision": 2
+    },
+    "candidate": "9b6a2e0d728d42e9a4d1da5da2aa4fb920675f10",
+    "reason": null,
+    "size": {
+      "baseline_bytes": 83042,
+      "bytes_saved": 81329,
+      "candidate_bytes": 1713,
+      "path": "catalog.rs"
+    },
+    "test_count": {
+      "baseline": 5,
+      "candidate": 5
+    }
+  }
+}

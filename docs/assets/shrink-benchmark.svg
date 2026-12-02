@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="438" viewBox="0 0 940 438" role="img" aria-labelledby="title desc">
+<title id="title">Bloated Rust catalog benchmark</title>
+<desc id="desc">Source lines before and after automatic cleanup, and wall times before and after a separate lookup rewrite.</desc>
+<defs><pattern id="paper" width="91" height="56" patternUnits="userSpaceOnUse"><path d="M4 12h3m64 16h4m-43 9h2m51-31h3m-37 24h2m-46 18h4m54-5h3" fill="none" stroke="#694624" stroke-opacity=".21" stroke-width="1"/></pattern><pattern id="ink" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-2 6l8-8M3 8l5-5" stroke="#efcca0" stroke-width="1" stroke-opacity=".22"/></pattern></defs>
+<rect width="940" height="438" fill="#eed5a8"/>
+<rect width="940" height="438" fill="url(#paper)"/>
+<rect x="14" y="14" width="912" height="410" fill="none" stroke="#5f3f26" stroke-width="1.5"/>
+<g fill="#2f2116" font-family="Georgia, serif">
+<text x="43" y="65" font-size="36" font-weight="bold">Cut the dead code. Index the lookup.</text>
+<text x="44" y="96" font-size="17">One Rust file · 24,000 catalog rows · 30,000 queries</text>
+<text x="44" y="149" font-size="24" font-weight="bold">Source file</text>
+<text x="494" y="149" font-size="24" font-weight="bold">Process wall time</text>
+</g>
+<path d="M467 126v231M43 372h853" stroke="#967451" stroke-opacity=".7"/>
+<text x="44" y="190" fill="#613c25" font-family="monospace" font-size="15">Before</text>
+<rect x="44" y="202" width="350" height="17" fill="#a67c52" opacity=".24"/>
+<rect x="44" y="202" width="350.0" height="17" fill="#704528"/>
+<rect x="44" y="202" width="350.0" height="17" fill="url(#ink)"/>
+<text x="44" y="242" fill="#302116" font-family="monospace" font-size="17" font-weight="bold">2577 lines</text>
+<text x="44" y="270" fill="#613c25" font-family="monospace" font-size="15">After prune</text>
+<rect x="44" y="282" width="350" height="17" fill="#a67c52" opacity=".24"/>
+<rect x="44" y="282" width="13.2" height="17" fill="#704528"/>
+<rect x="44" y="282" width="13.2" height="17" fill="url(#ink)"/>
+<text x="44" y="322" fill="#302116" font-family="monospace" font-size="17" font-weight="bold">97 lines</text>
+<text x="494" y="190" fill="#613c25" font-family="monospace" font-size="15">Before</text>
+<rect x="494" y="202" width="350" height="17" fill="#a67c52" opacity=".24"/>
+<rect x="494" y="202" width="350.0" height="17" fill="#704528"/>
+<rect x="494" y="202" width="350.0" height="17" fill="url(#ink)"/>
+<text x="494" y="242" fill="#302116" font-family="monospace" font-size="17" font-weight="bold">389.32 ms</text>
+<text x="494" y="270" fill="#613c25" font-family="monospace" font-size="15">After indexing</text>
+<rect x="494" y="282" width="350" height="17" fill="#a67c52" opacity=".24"/>
+<rect x="494" y="282" width="2.7" height="17" fill="#704528"/>
+<rect x="494" y="282" width="2.7" height="17" fill="url(#ink)"/>
+<text x="494" y="322" fill="#302116" font-family="monospace" font-size="17" font-weight="bold">3.01 ms</text>
+<text x="44" y="400" fill="#56341e" font-family="Georgia, serif" font-size="18">40 unused functions removed · 97.6% fewer source bytes · 5 tests and output checks passed</text></svg>
