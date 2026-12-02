@@ -1,0 +1,2 @@
+# Language statistics describe the CLI and runner, excluding benchmark fixtures.
+benchmarks/fixtures/** -linguist-detectable
