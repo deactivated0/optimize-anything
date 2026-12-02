@@ -1,0 +1,74 @@
+{
+  "environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "system": "Linux",
+    "architecture": "x86_64",
+    "python": "3.12.16"
+  },
+  "catalog": {
+    "baseline": "6fa4252441fda6cc1af7e8a22b84cdcd6bd4af96",
+    "candidate": "4b6d9fcd1b12d27c703f9627a878b661c18e17d1",
+    "accepted": true,
+    "test_count": {
+      "baseline": 2,
+      "candidate": 2
+    },
+    "benchmarks": {
+      "baseline_seconds": 0.6757780140000023,
+      "candidate_seconds": 0.043177786000001106,
+      "speedup": 15.651057560014424,
+      "improvement_percent": 93.34550827430728,
+      "baseline_mad_percent": 3.4540518508094507,
+      "pairs_improved": 11,
+      "runs_per_revision": 11,
+      "warmups_per_revision": 2,
+      "samples_seconds": {
+        "baseline": [
+          0.6814024889999928,
+          0.6769418420000193,
+          0.7087246639999876,
+          0.6562847510000438,
+          0.6339148560000467,
+          0.6869998189999933,
+          0.6524362910000718,
+          0.6757780140000023,
+          0.7163230139999541,
+          0.6285104639999872,
+          0.6298488269999325
+        ],
+        "candidate": [
+          0.05700761299999613,
+          0.04947324900001604,
+          0.038253303000033156,
+          0.04237172700004521,
+          0.04282771199996205,
+          0.03868979899993974,
+          0.0434163190000163,
+          0.05019432099993537,
+          0.04718455299996549,
+          0.03816669799994088,
+          0.043177786000001106
+        ]
+      }
+    },
+    "size": null,
+    "reason": null
+  },
+  "bundle": {
+    "baseline": "6fa4252441fda6cc1af7e8a22b84cdcd6bd4af96",
+    "candidate": "4b6d9fcd1b12d27c703f9627a878b661c18e17d1",
+    "accepted": true,
+    "test_count": {
+      "baseline": 2,
+      "candidate": 2
+    },
+    "benchmarks": null,
+    "size": {
+      "path": "dist",
+      "baseline_bytes": 1179837,
+      "candidate_bytes": 656071,
+      "bytes_saved": 523766
+    },
+    "reason": null
+  }
+}
