@@ -70,17 +70,43 @@ Write one input JSON value per line. The harness reads one value from stdin and 
 
 ## Benchmarks
 
-### Shrinking a bloated Rust source file
+### Bloated catalog across nine toolchains
 
-<img src="docs/assets/shrink-benchmark.svg" width="100%" alt="Automatic cleanup reduced the catalog source from 2,577 to 97 lines. A separate lookup rewrite cut median wall time from 389.32 to 3.01 milliseconds.">
+<img src="docs/assets/polyglot-benchmark.svg" width="100%" alt="Before and after wall time and source size for all nine toolchains.">
 
 | **Toolchain** | **Time before** | **Time after** | **Speedup** | **File measured** | **Size before** | **Size after** |
 | ------------- | --------------- | -------------- | ----------- | ----------------- | --------------- | -------------- |
-| Rust | 389.32 ms | 3.01 ms | **129.25×** | [`catalog.rs`](benchmarks/fixtures/bloated-catalog/catalog.rs) source | 83,042 B | 1,713 B |
+| PHP | 1534.89 ms | 18.80 ms | **81.66×** | `catalog.php` source | 51,796 B | 756 B |
+| C | 41.66 ms | 1.35 ms | **30.88×** | `catalog.c` source | 49,566 B | 886 B |
+| Rust | 30.16 ms | 1.79 ms | **16.86×** | `catalog.rs` source | 48,912 B | 792 B |
+| Python | 3707.43 ms | 22.56 ms | **164.35×** | `catalog.py` source | 45,941 B | 821 B |
+| Fortran | 45.86 ms | 1.91 ms | **23.95×** | `catalog.f90` source | 67,666 B | 986 B |
+| Go | 114.47 ms | 2.09 ms | **54.87×** | `catalog.go` source | 46,410 B | 650 B |
+| TypeScript (Bun) | 96.06 ms | 7.06 ms | **13.61×** | `catalog.ts` source | 49,446 B | 766 B |
+| Zig | 79.24 ms | 0.55 ms | **144.67×** | `catalog.zig` source | 52,662 B | 1,022 B |
+| Goose | 44.38 ms | 1.46 ms | **30.37×** | `catalog.goose` source | 50,038 B | 838 B |
 
-The deliberately bloated catalog has 40 unused legacy routines. The live lookup also clones and scans the entire catalog for each query. `prune` removed all 40 routines and **97.6% of the file’s source bytes**, taking it from 2,577 lines to 97 lines and 2,026 B. The table measures the original and final indexed source, including blank lines.
+Every toolchain runs the same 14,000 queries over 10,000 catalog rows. The runner generates a baseline that scans the catalog for each query and contains 40 unused legacy routines. It generates a candidate with the legacy routines removed and the indexed lookup enabled. Every timed run and warmup matches a checksum computed independently from the fixtures.
 
-A separate change precomputes a hash index that keeps the first price for each ID. The **129.25×** speedup is the ratio of median process wall times for 30,000 queries over 24,000 catalog rows. It compares the original with the indexed candidate. The cleanup-only gate and the indexed gate both passed all five tests and the output checks, including missing keys, duplicate IDs, and empty input.
+Timings are median process wall times across nine alternating pairs after two warmup pairs on Linux x86-64 with an AMD EPYC 9V74. They include process startup and any compilation performed by the runtime. Ahead-of-time builds are outside the timed runs. The size columns measure source bytes, including whitespace, for each generated file. The [raw run](benchmarks/polyglot-results.json) includes versions, timing samples, source line counts, and executable or script sizes.
+
+Run the benchmark and export the exact before and after sources to inspect or rerun them. Add `--only rust,c` to select a subset.
+
+```sh
+cargo run --locked --release --bin bench-suite -- \
+  --bloated --runs 9 --warmups 2 \
+  --output benchmarks/polyglot-results.json \
+  --chart docs/assets/polyglot-benchmark.svg \
+  --sources target/polyglot-sources
+```
+
+Install the runners you want on your path. The full matrix uses `php`, `gcc`, `rustc`, `python3`, `gfortran`, `go`, `bun`, `zig`, and the Goose language compiler `goose`. See the raw run for tested versions.
+
+### Shrinking a bloated Rust source file
+
+This separate experiment runs `prune` on a [2,577-line Rust catalog](benchmarks/fixtures/bloated-catalog/catalog.rs). It removes 40 unused functions and cuts the file from 83,042 B to 2,026 B and 97 lines. The live baseline clones and scans the catalog for each query.
+
+A separate hash index brings median wall time from 389.32 ms to 3.01 ms across 30,000 queries over 24,000 rows. Both changes passed all five tests and output checks, including missing keys, duplicate IDs, and empty input. [Chart](docs/assets/shrink-benchmark.svg)
 
 The measurement used 11 timed pairs after two warmup pairs on Linux x86-64, with Rust 1.100.1 on an AMD EPYC 9V74. Run the benchmark to reproduce the measurements and regenerate the chart.
 

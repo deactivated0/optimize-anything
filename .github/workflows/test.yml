@@ -21,4 +21,4 @@ jobs:
       - if: matrix.toolchain == 'stable'
         run: cargo fmt --all --check && cargo clippy --locked --all-targets -- -D warnings
       - if: matrix.toolchain == 'stable'
-        run: cargo run --locked --release --bin bench-suite -- --only c,rust --runs 3 --warmups 0
+        run: cargo run --locked --release --bin bench-suite -- --bloated --only c,rust --runs 3 --warmups 0

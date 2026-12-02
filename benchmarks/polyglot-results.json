@@ -1,0 +1,472 @@
+{
+  "environment": {
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "system": "linux",
+    "architecture": "x86_64"
+  },
+  "rows": 10000,
+  "queries": 14000,
+  "domain": 20011,
+  "catalog": [
+    {
+      "language": "PHP",
+      "tool_version": "PHP 8.4.27 (cli) (built: Oct 21 2026 07:53:46) (NTS)",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 1.5348949360000002,
+        "candidate_seconds": 0.018795538,
+        "speedup": 81.66272952655041,
+        "improvement_percent": 98.63504009360004,
+        "baseline_mad_percent": 4.17813053492283,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            1.5348949360000002,
+            1.560990871,
+            1.5442558389999999,
+            1.571656172,
+            1.854707949,
+            1.408314396,
+            1.470765022,
+            1.407870629,
+            1.3770029369999999
+          ],
+          "candidate": [
+            0.018180968,
+            0.018522864,
+            0.076298185,
+            0.071320644,
+            0.034685052,
+            0.016814995,
+            0.029398873,
+            0.014035262,
+            0.018795538
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "script",
+        "baseline_bytes": 51796,
+        "candidate_bytes": 756
+      },
+      "source": {
+        "file": "catalog.php",
+        "baseline_bytes": 51796,
+        "candidate_bytes": 756,
+        "baseline_lines": 2753,
+        "candidate_lines": 33
+      }
+    },
+    {
+      "language": "C",
+      "tool_version": "gcc (Debian 14.2.0-19) 14.2.0",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 0.041663748,
+        "candidate_seconds": 0.001349038,
+        "speedup": 30.884043296037618,
+        "improvement_percent": 96.7198131118788,
+        "baseline_mad_percent": 4.099196740533286,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            0.040745478,
+            0.039954396,
+            0.041828341,
+            0.047133289,
+            0.040463861,
+            0.039955869,
+            0.041663748,
+            0.043715406,
+            0.044200134
+          ],
+          "candidate": [
+            0.001460733,
+            0.001181791,
+            0.001287487,
+            0.001224254,
+            0.001349038,
+            0.001018428,
+            0.001479561,
+            0.001793972,
+            0.001449847
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "executable",
+        "baseline_bytes": 15960,
+        "candidate_bytes": 16008
+      },
+      "source": {
+        "file": "catalog.c",
+        "baseline_bytes": 49566,
+        "candidate_bytes": 886,
+        "baseline_lines": 2751,
+        "candidate_lines": 31
+      }
+    },
+    {
+      "language": "Rust",
+      "tool_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 0.030164376,
+        "candidate_seconds": 0.00178872,
+        "speedup": 16.86366563799812,
+        "improvement_percent": 94.07009115653511,
+        "baseline_mad_percent": 5.9208153352815955,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            0.029901596,
+            0.035762717,
+            0.028378399,
+            0.036367612,
+            0.051270765,
+            0.029588772,
+            0.029541763,
+            0.034695606,
+            0.030164376
+          ],
+          "candidate": [
+            0.001719977,
+            0.001549034,
+            0.002550037,
+            0.001493753,
+            0.003704647,
+            0.00216699,
+            0.002027122,
+            0.001337912,
+            0.00178872
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "executable",
+        "baseline_bytes": 4493688,
+        "candidate_bytes": 4493784
+      },
+      "source": {
+        "file": "catalog.rs",
+        "baseline_bytes": 48912,
+        "candidate_bytes": 792,
+        "baseline_lines": 2748,
+        "candidate_lines": 28
+      }
+    },
+    {
+      "language": "Python",
+      "tool_version": "Python 3.12.16",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 3.707427416,
+        "candidate_seconds": 0.022557869,
+        "speedup": 164.3518461783779,
+        "improvement_percent": 99.3843508560342,
+        "baseline_mad_percent": 2.4453817385267964,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            4.024957504,
+            3.822001849,
+            3.774121276,
+            3.707427416,
+            3.57923419,
+            3.616766663,
+            3.854559433,
+            3.690657754,
+            3.699943243
+          ],
+          "candidate": [
+            0.024534243,
+            0.024080877,
+            0.021546106,
+            0.022557869,
+            0.022119055,
+            0.022266593,
+            0.037015919,
+            0.021809823,
+            0.027462381
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "script",
+        "baseline_bytes": 45941,
+        "candidate_bytes": 821
+      },
+      "source": {
+        "file": "catalog.py",
+        "baseline_bytes": 45941,
+        "candidate_bytes": 821,
+        "baseline_lines": 2713,
+        "candidate_lines": 33
+      }
+    },
+    {
+      "language": "Fortran",
+      "tool_version": "GNU Fortran (Debian 14.2.0-19) 14.2.0",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 0.045857642,
+        "candidate_seconds": 0.001914946,
+        "speedup": 23.947224621477574,
+        "improvement_percent": 95.47487853823797,
+        "baseline_mad_percent": 8.103436718355459,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            0.044282648,
+            0.053409373,
+            0.044034701,
+            0.050720806,
+            0.045857642,
+            0.042141597,
+            0.040315,
+            0.049739642,
+            0.046220518
+          ],
+          "candidate": [
+            0.002471346,
+            0.001672628,
+            0.002111498,
+            0.002923775,
+            0.002075114,
+            0.001440494,
+            0.001914946,
+            0.001724955,
+            0.001825805
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "executable",
+        "baseline_bytes": 17984,
+        "candidate_bytes": 16384
+      },
+      "source": {
+        "file": "catalog.f90",
+        "baseline_bytes": 67666,
+        "candidate_bytes": 986,
+        "baseline_lines": 2833,
+        "candidate_lines": 33
+      }
+    },
+    {
+      "language": "Go",
+      "tool_version": "go version go1.27.4 linux/amd64",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 0.114465625,
+        "candidate_seconds": 0.002085967,
+        "speedup": 54.8741303194154,
+        "improvement_percent": 98.18962694909375,
+        "baseline_mad_percent": 2.6842469081875007,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            0.113324088,
+            0.11930522,
+            0.111393085,
+            0.111832807,
+            0.129643061,
+            0.112666839,
+            0.114465625,
+            0.118960143,
+            0.121753199
+          ],
+          "candidate": [
+            0.002031521,
+            0.001594544,
+            0.00247573,
+            0.002024591,
+            0.002216992,
+            0.002131464,
+            0.002085967,
+            0.001529017,
+            0.004329578
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "executable",
+        "baseline_bytes": 2347193,
+        "candidate_bytes": 2346753
+      },
+      "source": {
+        "file": "catalog.go",
+        "baseline_bytes": 46410,
+        "candidate_bytes": 650,
+        "baseline_lines": 2757,
+        "candidate_lines": 37
+      }
+    },
+    {
+      "language": "TypeScript (Bun)",
+      "tool_version": "1.4.5",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 0.096059949,
+        "candidate_seconds": 0.007056331,
+        "speedup": 13.613299744583978,
+        "improvement_percent": 93.04097652805952,
+        "baseline_mad_percent": 2.9376478224030707,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            0.098412681,
+            0.093646431,
+            0.095219743,
+            0.098881852,
+            0.092708611,
+            0.115800414,
+            0.096059949,
+            0.092521043,
+            0.113498682
+          ],
+          "candidate": [
+            0.006119107,
+            0.006099233,
+            0.007565235,
+            0.007265542,
+            0.006451614,
+            0.007056331,
+            0.007647317,
+            0.005223183,
+            0.00848599
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "script",
+        "baseline_bytes": 49446,
+        "candidate_bytes": 766
+      },
+      "source": {
+        "file": "catalog.ts",
+        "baseline_bytes": 49446,
+        "candidate_bytes": 766,
+        "baseline_lines": 2750,
+        "candidate_lines": 30
+      }
+    },
+    {
+      "language": "Zig",
+      "tool_version": "0.15.2",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 0.079236207,
+        "candidate_seconds": 0.000547713,
+        "speedup": 144.66738419573755,
+        "improvement_percent": 99.31947651153973,
+        "baseline_mad_percent": 3.07302064572577,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            0.079223283,
+            0.076801262,
+            0.078587685,
+            0.079236207,
+            0.08846473,
+            0.086149092,
+            0.081563443,
+            0.075268329,
+            0.086842782
+          ],
+          "candidate": [
+            0.000492942,
+            0.000547713,
+            0.001000165,
+            0.000539221,
+            0.00053149,
+            0.000555084,
+            0.000564649,
+            0.00038371,
+            0.000594933
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "executable",
+        "baseline_bytes": 914656,
+        "candidate_bytes": 915176
+      },
+      "source": {
+        "file": "catalog.zig",
+        "baseline_bytes": 52662,
+        "candidate_bytes": 1022,
+        "baseline_lines": 2795,
+        "candidate_lines": 35
+      }
+    },
+    {
+      "language": "Goose",
+      "tool_version": "goose v2026.4 (runtime dce889723a23)",
+      "checksum": 247829395390,
+      "timing": {
+        "baseline_seconds": 0.044377185,
+        "candidate_seconds": 0.001461059,
+        "speedup": 30.373301146634052,
+        "improvement_percent": 96.69142228711365,
+        "baseline_mad_percent": 3.15964836435659,
+        "pairs_improved": 9,
+        "runs_per_revision": 9,
+        "warmups_per_revision": 2,
+        "samples_seconds": {
+          "baseline": [
+            0.041866027,
+            0.044377185,
+            0.044256215,
+            0.048772852,
+            0.043052123,
+            0.042975022,
+            0.044510898,
+            0.05185908,
+            0.046515891
+          ],
+          "candidate": [
+            0.00171009,
+            0.001364496,
+            0.002294216,
+            0.001409192,
+            0.001417535,
+            0.001421862,
+            0.001772543,
+            0.001461059,
+            0.001997687
+          ]
+        }
+      },
+      "artifact": {
+        "kind": "executable",
+        "baseline_bytes": 75480,
+        "candidate_bytes": 75512
+      },
+      "source": {
+        "file": "catalog.goose",
+        "baseline_bytes": 50038,
+        "candidate_bytes": 838,
+        "baseline_lines": 2791,
+        "candidate_lines": 31
+      }
+    }
+  ],
+  "legacy_functions_per_baseline": 40
+}

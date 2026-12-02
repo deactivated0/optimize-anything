@@ -14,6 +14,9 @@ const RUN_TIMEOUT: Duration = Duration::from_secs(45);
 const DOMAIN: usize = 20011;
 const ROWS: usize = 5000;
 const QUERIES: usize = 7000;
+const BLOATED_ROWS: usize = 10_000;
+const BLOATED_QUERIES: usize = 14_000;
+const LEGACY_FUNCTIONS: usize = 40;
 
 #[derive(Parser)]
 #[command(about = "Benchmark equivalent catalog implementations and an asset bundle")]
@@ -28,6 +31,12 @@ struct Options {
     output: Option<PathBuf>,
     #[arg(long)]
     chart: Option<PathBuf>,
+    /// Use the larger catalog and seed the baseline with unused legacy functions.
+    #[arg(long)]
+    bloated: bool,
+    /// Export the exact source files used for both sides of the comparison.
+    #[arg(long)]
+    sources: Option<PathBuf>,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -115,19 +124,102 @@ impl Language {
         }
     }
 
-    fn workload(self, dir: &Path, indexed: bool) -> Result<Workload> {
-        let (_, tool, extension, template) = self.details();
-        let source = dir.join(format!("catalog.{extension}"));
+    fn fixture(self, indexed: bool, bloated: bool) -> Result<String> {
+        let (_, _, _, template) = self.details();
         let marker = "= 0 ==";
         ensure!(
             template.matches(marker).count() == 1,
             "benchmark fixture must contain exactly one mode declaration"
         );
-        if indexed {
-            fs::write(&source, template.replacen(marker, "= 1 ==", 1))?;
+        let mut source = if indexed {
+            template.replacen(marker, "= 1 ==", 1)
         } else {
-            fs::write(&source, template)?;
+            template.to_owned()
+        };
+        if bloated {
+            source = source
+                .replace(&ROWS.to_string(), &BLOATED_ROWS.to_string())
+                .replace(&QUERIES.to_string(), &BLOATED_QUERIES.to_string());
+            if !indexed {
+                self.append_legacy(&mut source)?;
+            }
         }
+        Ok(source)
+    }
+
+    fn append_legacy(self, source: &mut String) -> Result<()> {
+        // Retired routines simulate the source cost of duplicated legacy rules.
+        // Each dialect uses the same number of functions and adjustment steps.
+        for id in 0..LEGACY_FUNCTIONS {
+            let name = format!("obsolete_rule_{id:02}");
+            let (declaration, adjustment, tail) = match self {
+                Self::Php => (
+                    format!("function {name}(int $value): int {{"),
+                    "    $value += ",
+                    "    return $value;\n}",
+                ),
+                Self::C => (
+                    format!("static uint64_t {name}(uint64_t value) {{"),
+                    "    value += ",
+                    "    return value;\n}",
+                ),
+                Self::Rust => (
+                    format!("fn {name}(mut value: u64) -> u64 {{"),
+                    "    value += ",
+                    "    value\n}",
+                ),
+                Self::Python => (
+                    format!("def {name}(value):"),
+                    "    value += ",
+                    "    return value",
+                ),
+                Self::Fortran => (
+                    format!(
+                        "integer function {name}(input) result(value)\n    implicit none\n    integer, intent(in) :: input\n    value = input"
+                    ),
+                    "    value = value + ",
+                    "end function",
+                ),
+                Self::Go => (
+                    format!("func {name}(value int64) int64 {{"),
+                    "    value += ",
+                    "    return value\n}",
+                ),
+                Self::Bun => (
+                    format!("function {name}(value: number): number {{"),
+                    "    value += ",
+                    "    return value;\n}",
+                ),
+                Self::Zig => (
+                    format!("fn {name}(input: u64) u64 {{\n    var value = input;"),
+                    "    value +%= ",
+                    "    return value;\n}",
+                ),
+                Self::Goose => (
+                    format!("fn {name}(input: i64) -> i64 {{\n    var value = input;"),
+                    "    value += ",
+                    "    return value;\n}",
+                ),
+            };
+            let end = if matches!(self, Self::Python | Self::Fortran | Self::Go) {
+                ""
+            } else {
+                ";"
+            };
+            writeln!(source, "\n{declaration}")?;
+            for step in 0..64 {
+                let amount = (id * 53 + step * 79) % 991 + 1;
+                writeln!(source, "{adjustment}{amount}{end}")?;
+            }
+            writeln!(source, "{tail}")?;
+        }
+        Ok(())
+    }
+
+    fn workload(self, dir: &Path, fixture: &str) -> Result<Workload> {
+        let (_, tool, extension, _) = self.details();
+        let source = dir.join(format!("catalog.{extension}"));
+        fs::write(&source, fixture)?;
         let binary = dir.join(if cfg!(windows) {
             "catalog.exe"
         } else {
@@ -187,6 +279,17 @@ struct Row {
     checksum: u64,
     timing: bench::Timing,
     artifact: Artifact,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source: Option<SourceSize>,
+}
+
+#[derive(Serialize)]
+struct SourceSize {
+    file: String,
+    baseline_bytes: u64,
+    candidate_bytes: u64,
+    baseline_lines: usize,
+    candidate_lines: usize,
 }
 
 struct Workload {
@@ -231,22 +334,24 @@ struct Report {
     queries: usize,
     domain: usize,
     catalog: Vec<Row>,
-    bundle: Bundle,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bundle: Option<Bundle>,
+    legacy_functions_per_baseline: usize,
 }
 
-fn reference_checksum() -> u64 {
+fn reference_checksum(rows: usize, queries: usize) -> u64 {
     // Materialize the reference key/price mapping independently of the timed code.
-    let mapping: std::collections::BTreeMap<_, _> = (0..ROWS)
+    let mapping: std::collections::BTreeMap<_, _> = (0..rows)
         .map(|i| ((i * 7919 + 17) % DOMAIN, (i * 31 + 11) % 10007))
         .collect();
-    assert_eq!(mapping.len(), ROWS);
-    (0..QUERIES)
+    assert_eq!(mapping.len(), rows);
+    (0..queries)
         .map(|j| *mapping.get(&((j * 3571 + 23) % DOMAIN)).unwrap_or(&0) as u64 * (j + 1) as u64)
         .sum()
 }
 
 fn catalog(language: Language, root: &Path, options: &Options, checksum: u64) -> Result<Row> {
-    let (name, tool, _, _) = language.details();
+    let (name, tool, extension, _) = language.details();
     let version_arg = if matches!(language, Language::Go | Language::Zig) {
         "version"
     } else {
@@ -263,8 +368,18 @@ fn catalog(language: Language, root: &Path, options: &Options, checksum: u64) ->
     let after = root.join("candidate");
     fs::create_dir_all(&before)?;
     fs::create_dir_all(&after)?;
-    let baseline = language.workload(&before, false)?;
-    let candidate = language.workload(&after, true)?;
+    let baseline_source = language.fixture(false, options.bloated)?;
+    let candidate_source = language.fixture(true, options.bloated)?;
+    let file = format!("catalog.{extension}");
+    if let Some(directory) = &options.sources {
+        for (stage, source) in [("before", &baseline_source), ("after", &candidate_source)] {
+            let directory = directory.join(stage);
+            fs::create_dir_all(&directory)?;
+            fs::write(directory.join(&file), source)?;
+        }
+    }
+    let baseline = language.workload(&before, &baseline_source)?;
+    let candidate = language.workload(&after, &candidate_source)?;
     let timing = bench::measure(options.runs.into(), options.warmups.into(), |indexed| {
         let (dir, workload) = if indexed {
             (&after, &candidate)
@@ -289,6 +404,13 @@ fn catalog(language: Language, root: &Path, options: &Options, checksum: u64) ->
             baseline_bytes: baseline.bytes,
             candidate_bytes: candidate.bytes,
         },
+        source: options.bloated.then(|| SourceSize {
+            file,
+            baseline_bytes: baseline_source.len() as u64,
+            candidate_bytes: candidate_source.len() as u64,
+            baseline_lines: baseline_source.lines().count(),
+            candidate_lines: candidate_source.lines().count(),
+        }),
     })
 }
 
@@ -352,6 +474,23 @@ fn artifact_size(bytes: u64) -> String {
 
 fn chart(data: &Report) -> Result<String> {
     let height = 222 + data.catalog.len() * 53;
+    let bloated = data.legacy_functions_per_baseline > 0;
+    let bar_limit = if bloated { 98.0 } else { 112.0 };
+    let (title, size_label, subtitle, description) = if bloated {
+        (
+            "The cost of a bloated lookup",
+            "SOURCE",
+            "10,000 rows · 14,000 queries · linear scan vs. indexed lookup",
+            "Median wall time and source file size before and after cleanup and indexing.",
+        )
+    } else {
+        (
+            "The cost of a lookup",
+            "SIZE",
+            "5,000 rows · 7,000 queries · linear scan vs. indexed lookup",
+            "Median wall time and size before and after indexing. Sizes are for compiled executables or scripts.",
+        )
+    };
     let max_ratio = data
         .catalog
         .iter()
@@ -360,17 +499,17 @@ fn chart(data: &Report) -> Result<String> {
     let mut image = format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" width="940" height="{height}" viewBox="0 0 940 {height}" role="img" aria-labelledby="title desc">
 <title id="title">Catalog lookup benchmark</title>
-<desc id="desc">Median wall time and artifact size before and after indexing, with a logarithmic speedup bar for each toolchain. Sizes are for compiled executables or scripts.</desc>
+<desc id="desc">{description}</desc>
 <defs><pattern id="paper" width="91" height="56" patternUnits="userSpaceOnUse"><path d="M4 12h3m64 16h4m-43 9h2m51-31h3m-37 24h2m-46 18h4m54-5h3" fill="none" stroke="#694624" stroke-opacity=".21" stroke-width="1"/></pattern><pattern id="ink" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-2 6l8-8M3 8l5-5" stroke="#efcca0" stroke-width="1" stroke-opacity=".22"/></pattern></defs>
 <rect width="940" height="{height}" fill="#eed5a8"/>
 <rect width="940" height="{height}" fill="url(#paper)"/>
 <rect x="14" y="14" width="912" height="{}" fill="none" stroke="#5f3f26" stroke-width="1.5"/>
 <g fill="#2f2116" font-family="Georgia, serif">
-<text x="43" y="66" font-size="36" font-weight="bold">The cost of a lookup</text>
-<text x="44" y="94" font-size="17">5,000 rows · 7,000 queries · linear scan vs. indexed lookup</text>
+<text x="43" y="66" font-size="36" font-weight="bold">{title}</text>
+<text x="44" y="94" font-size="17">{subtitle}</text>
 </g>
 <g font-family="monospace" font-size="13" font-weight="bold" fill="#613c25">
-<text x="44" y="140">TOOLCHAIN</text><text x="316" y="140" text-anchor="end">TIME BEFORE</text><text x="430" y="140" text-anchor="end">TIME AFTER</text><text x="548" y="140" text-anchor="end">SIZE BEFORE</text><text x="666" y="140" text-anchor="end">SIZE AFTER</text><text x="713" y="140">SPEEDUP · LOG SCALE</text>
+<text x="44" y="140">TOOLCHAIN</text><text x="316" y="140" text-anchor="end">TIME BEFORE</text><text x="430" y="140" text-anchor="end">TIME AFTER</text><text x="548" y="140" text-anchor="end">{size_label} BEFORE</text><text x="666" y="140" text-anchor="end">{size_label} AFTER</text><text x="713" y="140">SPEEDUP · LOG SCALE</text>
 </g>
 "##,
         height - 28
@@ -379,10 +518,14 @@ fn chart(data: &Report) -> Result<String> {
         let y = 171 + 53 * i;
         let ratio = row.timing.speedup;
         let width = if max_ratio > 1.0 {
-            112.0 * ratio.max(1.0).ln() / max_ratio.ln()
+            bar_limit * ratio.max(1.0).ln() / max_ratio.ln()
         } else {
             0.0
         };
+        let (before, after) = row.source.as_ref().map_or(
+            (row.artifact.baseline_bytes, row.artifact.candidate_bytes),
+            |source| (source.baseline_bytes, source.candidate_bytes),
+        );
         writeln!(
             image,
             r##"<path d="M43 {}h853" stroke="#967451" stroke-opacity=".48"/>
@@ -392,20 +535,29 @@ fn chart(data: &Report) -> Result<String> {
             row.language,
             row.timing.baseline_seconds * 1000.0,
             row.timing.candidate_seconds * 1000.0,
-            artifact_size(row.artifact.baseline_bytes),
-            artifact_size(row.artifact.candidate_bytes),
+            artifact_size(before),
+            artifact_size(after),
             y - 12,
             y - 12
         )?;
     }
-    let saved_percent = 100.0 * data.bundle.bytes_saved as f64 / data.bundle.baseline_bytes as f64;
+    let footer = if let Some(bundle) = &data.bundle {
+        let saved_percent = 100.0 * bundle.bytes_saved as f64 / bundle.baseline_bytes as f64;
+        format!(
+            "Asset bundle · Before {:.1} KiB · After {:.1} KiB · {saved_percent:.1}% smaller",
+            bundle.baseline_bytes as f64 / 1024.0,
+            bundle.candidate_bytes as f64 / 1024.0,
+        )
+    } else {
+        format!(
+            "{} seeded legacy routines per baseline · Every sample matched the reference checksum",
+            data.legacy_functions_per_baseline
+        )
+    };
     writeln!(
         image,
-        r##"<text x="44" y="{}" fill="#56341e" font-family="Georgia, serif" font-size="18">Asset bundle · Before {:.1} KiB · After {:.1} KiB · {:.1}% smaller</text></svg>"##,
-        height - 30,
-        data.bundle.baseline_bytes as f64 / 1024.0,
-        data.bundle.candidate_bytes as f64 / 1024.0,
-        saved_percent
+        r##"<text x="44" y="{}" fill="#56341e" font-family="Georgia, serif" font-size="18">{footer}</text></svg>"##,
+        height - 30
     )?;
     Ok(image)
 }
@@ -418,7 +570,12 @@ fn main() -> Result<()> {
     } else {
         &options.only
     };
-    let checksum = reference_checksum();
+    let (rows, queries) = if options.bloated {
+        (BLOATED_ROWS, BLOATED_QUERIES)
+    } else {
+        (ROWS, QUERIES)
+    };
+    let checksum = reference_checksum(rows, queries);
     let mut results = Vec::new();
     for (ix, language) in selected.iter().copied().enumerate() {
         let dir = root.path().join(ix.to_string());
@@ -445,11 +602,16 @@ fn main() -> Result<()> {
             system: std::env::consts::OS,
             architecture: std::env::consts::ARCH,
         },
-        rows: ROWS,
-        queries: QUERIES,
+        rows,
+        queries,
         domain: DOMAIN,
         catalog: results,
-        bundle: bundle(root.path())?,
+        bundle: if options.bloated {
+            None
+        } else {
+            Some(bundle(root.path())?)
+        },
+        legacy_functions_per_baseline: if options.bloated { LEGACY_FUNCTIONS } else { 0 },
     };
     let json = serde_json::to_string_pretty(&data)? + "\n";
     if let Some(path) = options.output {
