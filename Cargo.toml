@@ -1,0 +1,38 @@
+[package]
+name = "optimize-anything"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Profile software, cut dead code, and verify optimizations against a Git baseline"
+license = "MIT"
+repository = "https://github.com/deactivated0/optimize-anything"
+readme = "README.md"
+default-run = "optimize-anything"
+keywords = ["profiling", "benchmarking", "performance", "git", "dead-code"]
+categories = ["command-line-utilities", "development-tools::profiling"]
+
+[dependencies]
+anyhow = "1"
+bigdecimal = "0.4"
+clap = { version = "4.5", features = ["derive"] }
+libc = "0.2"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"
+shell-words = "1"
+tempfile = "3"
+toml = "0.8"
+tree-sitter = "0.25"
+tree-sitter-python = "0.23"
+tree-sitter-rust = "0.24"
+wait-timeout = "0.2"
+walkdir = "2"
+
+[[bin]]
+name = "bench-suite"
+path = "src/bin/bench-suite.rs"
+test = false
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
