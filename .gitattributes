@@ -1,2 +1,6 @@
-# Language statistics describe the CLI and runner, excluding benchmark fixtures.
+# Count application code and tests as Rust.
+src/**/*.rs linguist-language=Rust linguist-detectable
+tests/**/*.rs linguist-language=Rust linguist-detectable
+
+# Exclude standalone benchmark fixtures from the language breakdown.
 benchmarks/fixtures/** -linguist-detectable
